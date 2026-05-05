@@ -1,0 +1,104 @@
+DuckDB
+# pip install duckdb
+# duckdb -ui pour lancer l'interface via terminal
+# et winget install DuckDB.DuckDB puis relanceer vscode
+# winget install DuckDB.cli
+# extension spatiale  install spatial / load spatial
+
+puis dans duckdb:
+
+FROM 'https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet' limit 10
+
+INSTALL spatial;
+LOAD spatial;
+
+
+https://static.data.gouv.fr/resources/parrainages-des-candidats-a-lelection-presidentielle-francaise-de-2022/20220307-183354/parrainagestotal.json
+
+https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet
+
+
+Requêtes
+
+
+FROM 'https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet' limit 10
+
+------------------------------
+
+INSTALL spatial;
+LOAD spatial;
+
+SELECT libelleCommuneEtablissement, COUNT(DISTINCT siren) as total_entreprises
+FROM 'https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet'
+WHERE libelleCommuneEtablissement IN('LILLE','RENNES','PARIS','TOULOUSE')
+GROUP BY libelleCommuneEtablissement
+ORDER BY libelleCommuneEtablissement DESC;
+
+------------------------------
+(extension DuckDB)
+(avec formule de Haversine)
+
+INSTALL spatial; >
+LOAD spatial;
+
+WITH siren AS(
+  SELECT 
+  ST_X(ST_GeomFromText(CAST(geometry AS TEXT))) AS lon,
+  ST_Y(ST_GeomFromText(CAST(geometry AS TEXT))) AS lat,
+  geo_score
+  FROM read_parquet('https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet')
+)
+SELECT count(*) As total_entreprises
+FROM siren
+WHERE (
+    6371 * ACOS(
+        COS(RADIANS(48.8566)) * COS(RADIANS(lat)) *
+        COS(RADIANS(lon) - RADIANS(2.3522)) +
+        SIN(RADIANS(48.8566)) * SIN(RADIANS(lat))
+    )
+) <= 50
+AND geo_score >= 0.8;
+
+------------------------------
+
+INSTALL spatial;
+LOAD spatial;
+
+CREATE OR REPLACE VIEW sirengeo AS
+SELECT *
+FROM parquet_scan('https://static.data.gouv.fr/resources/sirene-geolocalise-parquet/20240107-143656/sirene2024-geo.parquet');
+
+CREATE OR REPLACE TABLE entreprise AS
+SELECT geometry, denominationUniteLegale AS nom, geo_adresse AS adr
+FROM sirengeo
+WHERE codeCommuneEtablissement = '25056' AND siren = '802079384';
+
+CREATE OR REPLACE TABLE around_entreprise AS
+SELECT
+    ST_Distance(
+        ST_Transform(entreprise.geometry, 'EPSG:4326', 'EPSG:2154'),
+        ST_Transform(sirengeo.geometry, 'EPSG:4326', 'EPSG:2154')
+    )::INT AS distance,
+    sirengeo.siret,
+    sirengeo.denominationUniteLegale AS nom,
+    sirengeo.activitePrincipaleEtablissement AS NIV5,
+    sirengeo.geometry
+FROM sirengeo
+CROSS JOIN entreprise
+WHERE codeCommuneEtablissement = '25056'
+  AND ST_Distance(
+        ST_Transform(entreprise.geometry, 'EPSG:4326', 'EPSG:2154'),
+        ST_Transform(sirengeo.geometry, 'EPSG:4326', 'EPSG:2154')
+        ) < 100;
+
+SELECT * 
+FROM around_entreprise
+ORDER BY distance, (nom ILIKE 'entreprise')::INT DESC
+
+------------------------------
+
+SELECT n.LIB_NIV5, around_entreprise.* EXCLUDE(geometry), ST_AsText(geometry) AS geom
+FROM around_entreprise
+LEFT JOIN 'https://static.data.gouv.fr/resources/naf-1/20231123-121750/naf2.parquet' n
+USING (NIV5)
+WHERE distance < 50;

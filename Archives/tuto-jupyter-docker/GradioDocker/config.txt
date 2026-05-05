@@ -1,0 +1,29 @@
+installer les extensions VSCode jupyterlab et Jupyter
+installer les extensions VSCode Docker
+
+.\.venv\Scripts\activate
+
+pip install gradio
+pip install pandas
+
+Jupyter Notebook
+pip install jupyterlab
+Dans notebook.ipynb : choisir le kernel
+
+Générer un fichier requirement.txt (.venv\Scripts\Activate puis pip freeze > requirements.txt)
+
+Docker
+Créer fichier .dockerignore
+
+
+Modifier le launch() de main.py avec les infos du serveur => demo.launch(server_name="0.0.0.0", server_port=7860)
+Créer un fichier Dockerfile et le configurer
+
+Ensuite monter l'image Docker dans le terminal
+
+docker build -t gradio-imdb-app .
+
+Puis lancer docker depuis terminal
+docker run -p 7860:7860 gradio-imdb-app
+
+Ou via l'application Docker-Desktop

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/pip install:*)",
+      "Bash(.venv/Scripts/python -c \"import pkg_resources; print\\(pkg_resources.__file__\\)\")",
+      "Bash(.venv/Scripts/python -c \"import setuptools; print\\(setuptools.__file__\\)\")",
+      "Bash(.venv/Scripts/python -c \"import pkg_resources; print\\('OK'\\)\")"
+    ]
+  }
+}

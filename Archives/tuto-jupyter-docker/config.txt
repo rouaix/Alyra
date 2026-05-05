@@ -1,0 +1,18 @@
+.\.venv\Scripts\activate
+
+pip install gradio
+pip install pandas
+
+Jupyter Notebook
+pip install jupyterlab
+installer les extensions VSCode
+Dans notebook.ipynb : choisir le kernel
+
+Générer un fichier requirement.txt (.venv\Scripts\Activate puis pip freeze > requirements.txt)
+
+Docker
+
+installer les extensions VSCode
+créer fichier .dockerignore
+
+

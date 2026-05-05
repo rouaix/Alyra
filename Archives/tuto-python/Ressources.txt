@@ -1,0 +1,27 @@
+Python :
+Exécutable : https://www.python.org/downloads/
+Gestionnaire de package (pip) :
+https://packaging.python.org/en/latest/guides/installing-using-pip-and-
+virtual-environments/
+Extension VS Code :
+Installer l'extension "Python"
+Installer l'extension "Python Debugger"
+Librairies utiles :
+https://www.gradio.app/
+https://fastapi.tiangolo.com/
+https://docs.pydantic.dev/latest/
+https://www.sqlalchemy.org/
+https://streamlit.io/
+https://github.com/eli64s/readme-ai?tab=readme-ov-file#demo (pour
+automatiser la rédaction des readme)
+
+ctrl+shift+p = commandes vscode
+taper installer env python type.venv
+Activer son env :
+.venv/Scripts/activate
+pour charger les lib en dans l'env.
+Lister l'intégralité des dependances nécessaires aux scripts
+pip freeze > requirements.txt
+Pour tout réinstaller ailleurs :
+pip freeze > -r requirements.txt
+

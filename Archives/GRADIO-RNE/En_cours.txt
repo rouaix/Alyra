@@ -1,0 +1,12 @@
+# https://www.gradio.app/guides/quickstart
+# http://pypi.org/project/wordcloud/
+# Exemple nuage de mots
+
+pip install gradio
+pip install matplotlib
+pip install wordcloud
+pip install openpyxl
+pip install pillow
+
+
+# vidéo =>  mn

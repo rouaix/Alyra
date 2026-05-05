@@ -1,0 +1,5 @@
+dans vscode
+ctrl+shift+p création env .venv
+activer l'env => .venv/scripts/activate
+
+packages => pip install pandas

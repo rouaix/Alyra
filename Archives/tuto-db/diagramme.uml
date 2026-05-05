@@ -1,0 +1,72 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum EtatLivre {
+  DISPONIBLE
+  PRETE
+}
+
+abstract class Personne {
+  - id : int
+  - nom : String
+  - email : String
+}
+
+class Membre {
+  - pretsEnCours : List<Pret>
+}
+
+class Bibliothecaire {
+  + enregistrerLivre(l : Livre) : void
+  + enregistrerPret(m : Membre, l : Livre, debut : Date, retourPrevu : Date) : Pret
+  + enregistrerPenalite(p : Pret, montant : double, motif : String) : Penalite
+}
+
+class Livre {
+  - identifiant : String
+  - titre : String
+  - auteur : String
+  - etat : EtatLivre
+}
+
+class Pret {
+  - id : int
+  - dateDebut : Date
+  - dateRetourPrevue : Date
+  - dateRetourEffective : Date?
+  + estEnRetard(aLaDate : Date) : boolean
+}
+
+class Penalite {
+  - id : int
+  - dateCreation : Date
+  - montant : double
+  - motif : String
+  - reglee : boolean
+}
+
+class Bibliotheque {
+  - livres : List<Livre>
+  - membres : List<Membre>
+  - prets : List<Pret>
+  - penalites : List<Penalite>
+}
+
+' Héritage
+Personne <|-- Membre
+Personne <|-- Bibliothecaire
+
+' Associations (un prêt = 1 membre + 1 livre)
+Membre "1" <-- "0..*" Pret : emprunte
+Livre  "1" <-- "0..*" Pret : concerne
+
+' Composition (la pénalité dépend du prêt)
+Pret "1" *-- "0..1" Penalite : genere
+
+' Agrégations (la bibliothèque référence ses collections)
+Bibliotheque "1" o-- "0..*" Livre
+Bibliotheque "1" o-- "0..*" Membre
+Bibliotheque "1" o-- "0..*" Pret
+Bibliotheque "1" o-- "0..*" Penalite
+
+@enduml

@@ -1,0 +1,32 @@
+python -m venv .venv
+.venv\Scripts\activate
+
+pip install streamlit
+pip install pandas
+pip install folium
+pip install streamlit-folium
+pip install numpy
+pip install matplotlib
+pip install plotly
+pip install pydeck
+pip install requests
+pip install geopy
+pip install branca
+
+pip freeze > requirements.txt // pip install -r requirements.txt si fichier existe
+
+Pour lancer : streamlit run app.py
+
+Fichiers
+https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20251223-103336/elus-conseillers-municipaux-cm.csv
+https://github.com/gregoiredavid/france-geojson
+
+
+# streamlit ou gradio = création d'application web
+
+# infos polars plus rapide que pandas
+# pydeck pour la cartographie
+# geopy pour le géocodding
+
+# en mode application faire __init__.py dans les dossiers
+# et settings.py pour paramètres application
